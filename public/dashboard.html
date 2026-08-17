@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RetailIQ — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a; --sidebar: #1e293b; --card: #1e293b; --border: rgba(100,116,139,0.2);
+      --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --success: #10b981;
+      --warning: #f59e0b; --danger: #ef4444; --purple: #8b5cf6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+    
+    /* ─── SIDEBAR ─── */
+    .sidebar { width: 240px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; transition: width .3s; }
+    .sidebar.collapsed { width: 68px; }
+    .sidebar.collapsed .logo-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-section,
+    .sidebar.collapsed .user-detail,
+    .sidebar.collapsed .logout-btn span { display: none; }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 12px; }
+    .sidebar.collapsed .nav-item i { width: auto; }
+
+    .logo { padding: 18px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .logo-icon { width: 34px; height: 34px; background: linear-gradient(135deg, var(--accent), var(--purple)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .logo-text .brand { font-size: 17px; font-weight: 700; }
+    .logo-text .tagline { font-size: 10px; color: var(--muted); }
+    .toggle-btn { margin-left: auto; color: var(--muted); background: none; border: none; cursor: pointer; padding: 4px; font-size: 14px; flex-shrink: 0; }
+
+    .nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+    .nav-section { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 14px 8px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; color: var(--muted); cursor: pointer; font-size: 13.5px; font-weight: 500; transition: all .18s; margin-bottom: 2px; white-space: nowrap; overflow: hidden; }
+    .nav-item:hover { background: rgba(59,130,246,.08); color: var(--text); }
+    .nav-item.active { background: rgba(59,130,246,.15); color: var(--accent); font-weight: 600; }
+    .nav-item i { width: 18px; text-align: center; flex-shrink: 0; }
+    .nav-badge { margin-left: auto; background: var(--danger); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700; display: none; }
+
+    .user-info { padding: 12px; border-top: 1px solid var(--border); }
+    .user-card { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(255,255,255,.03); border-radius: 10px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--purple)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .user-detail .user-name { font-size: 13px; font-weight: 600; }
+    .user-detail .user-role { font-size: 11px; color: var(--muted); }
+    .logout-btn { margin-top: 8px; padding: 8px 12px; width: 100%; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; cursor: pointer; font-size: 12px; transition: .2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ─── MAIN LAYOUT ─── */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+    
+    /* ─── TOPBAR ─── */
+    .topbar { padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); gap: 16px; flex-shrink: 0; }
+    .page-title { font-size: 18px; font-weight: 700; }
+    .page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .period-tabs { display: flex; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+    .period-tab { padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--muted); transition: .2s; border: none; background: none; }
+    .period-tab.active { background: var(--accent); color: #fff; }
+    .icon-btn { width: 36px; height: 36px; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; color: var(--muted); position: relative; }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .notif-badge { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; background: var(--danger); border-radius: 50%; font-size: 10px; font-weight: 700; display: none; align-items: center; justify-content: center; color: #fff; }
+    .export-btn { padding: 8px 14px; background: linear-gradient(135deg, var(--accent), var(--purple)); border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: .2s; white-space: nowrap; }
+    .export-btn:hover { opacity: .88; transform: translateY(-1px); }
+
+    /* ─── ALERT DROPDOWN ─── */
+    .notif-wrapper { position: relative; }
+    .alert-dropdown { position: absolute; top: 46px; right: 0; width: 340px; background: var(--sidebar); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.5); z-index: 9999; display: none; }
+    .alert-dropdown.open { display: block; }
+    .ad-header { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; }
+    .ad-list { max-height: 300px; overflow-y: auto; }
+    .ad-item { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; animation: fadeUp .3s ease; }
+    .ad-item.success { border-left: 3px solid var(--success); }
+    .ad-item.warning { border-left: 3px solid var(--warning); }
+    .ad-item.danger  { border-left: 3px solid var(--danger); }
+    .ad-icon { font-size: 18px; flex-shrink: 0; }
+    .ad-msg { font-size: 13px; line-height: 1.4; }
+    .ad-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .no-alerts { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* ─── PAGES / VIEWS ─── */
+    .view { display: none; flex: 1; overflow-y: auto; padding: 22px; flex-direction: column; gap: 18px; }
+    .view.active { display: flex; }
+
+    /* ─── CARDS ─── */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .card-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .card-title i { opacity: .7; }
+    .chart-box { position: relative; }
+
+    /* ─── KPI GRID ─── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; transition: .2s; cursor: default; }
+    .kpi-card:hover { border-color: rgba(59,130,246,.4); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+    .kpi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .kpi-label-text { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+    .kpi-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .kpi-sub { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 5px; color: var(--muted); }
+    .pos { color: var(--success); } .neg { color: var(--danger); }
+
+    /* ─── GRIDS ─── */
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media(max-width: 1100px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+
+    /* ─── LIVE TICKER (right panel) ─── */
+    .right-col { width: 270px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
+    .live-header-row { display: flex; justify-content: space-between; align-items: center; }
+    .live-badge { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--danger); }
+    .live-dot { width: 7px; height: 7px; background: var(--danger); border-radius: 50%; animation: pulse 1.5s infinite; }
+    .feed-wrap { max-height: 400px; overflow-y: auto; }
+    .feed-item { padding: 11px; border-radius: 8px; background: rgba(255,255,255,.025); margin-bottom: 8px; border-left: 3px solid var(--accent); animation: fadeUp .35s ease; }
+    .feed-time { font-size: 10px; color: var(--muted); }
+    .feed-prod { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 3px 0 2px; }
+    .feed-cust { font-size: 11px; color: var(--muted); }
+    .feed-amt { font-size: 14px; font-weight: 700; color: var(--success); margin-top: 4px; }
+
+    /* ─── TARGET BARS ─── */
+    .target-item { margin-bottom: 14px; }
+    .target-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
+    .t-bar-bg { height: 7px; background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden; }
+    .t-bar-fill { height: 100%; border-radius: 999px; transition: width .8s ease; }
+    .t-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* ─── TABLE ─── */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    .data-table td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid rgba(100,116,139,.1); }
+    .data-table tr:hover td { background: rgba(255,255,255,.02); }
+    .bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .mini-bg { height: 7px; border-radius: 4px; background: rgba(59,130,246,.12); flex: 1; overflow: hidden; min-width: 60px; }
+    .mini-fill { height: 100%; border-radius: 4px; background: var(--accent); }
+
+    /* ─── ALERTS PAGE ─── */
+    .alert-page-item { padding: 16px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; display: flex; gap: 14px; }
+    .alert-page-item.success { border-left: 4px solid var(--success); }
+    .alert-page-item.warning { border-left: 4px solid var(--warning); }
+    .alert-page-item.danger  { border-left: 4px solid var(--danger); }
+
+    /* ─── LOADING ─── */
+    #loader { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; }
+    .spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,.1); border-left-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(1.4); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <p style="color:var(--muted);font-size:14px">Loading RetailIQ...</p>
+</div>
+
+<!-- ════ SIDEBAR ════ -->
+<div class="sidebar" id="sidebar">
+  <div class="logo" onclick="toggleSidebar()">
+    <div class="logo-icon">📊</div>
+    <div class="logo-text">
+      <div class="brand">RetailIQ</div>
+      <div class="tagline">Analytics Platform</div>
+    </div>
+    <button class="toggle-btn"><i class="fa-solid fa-bars"></i></button>
+  </div>
+
+  <div class="nav">
+    <div class="nav-section">Analytics</div>
+    <div class="nav-item active" data-view="overview" onclick="navigate('overview',this)">
+      <i class="fa-solid fa-house"></i> <span class="nav-label">Overview</span>
+    </div>
+    <div class="nav-item" data-view="products" onclick="navigate('products',this)">
+      <i class="fa-solid fa-box"></i> <span class="nav-label">Products</span>
+    </div>
+    <div class="nav-item" data-view="customers" onclick="navigate('customers',this)">
+      <i class="fa-solid fa-users"></i> <span class="nav-label">Customers</span>
+    </div>
+
+    <div class="nav-section">Reports</div>
+    <div class="nav-item" data-view="sales" onclick="navigate('sales',this)">
+      <i class="fa-solid fa-chart-bar"></i> <span class="nav-label">Sales Report</span>
+    </div>
+    <div class="nav-item" data-view="regional" onclick="navigate('regional',this)">
+      <i class="fa-solid fa-globe"></i> <span class="nav-label">Regional View</span>
+    </div>
+    <div class="nav-item" data-view="alerts" onclick="navigate('alerts',this)">
+      <i class="fa-solid fa-bell"></i> <span class="nav-label">Alerts</span>
+      <span class="nav-badge" id="sidebar-badge">0</span>
+    </div>
+  </div>
+
+  <div class="user-info">
+    <div class="user-card">
+      <div class="avatar" id="user-avatar">A</div>
+      <div class="user-detail">
+        <div class="user-name" id="user-name">...</div>
+        <div class="user-role" id="user-role">role</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i> <span>Sign Out</span>
+    </button>
+  </div>
+</div>
+
+<!-- ════ MAIN ════ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Executive Overview</div>
+      <div class="page-sub" id="page-sub">All Regions • Live</div>
+    </div>
+    <div class="topbar-right">
+      <div class="period-tabs" id="period-tabs">
+        <button class="period-tab" onclick="setPeriod(7,this)">7D</button>
+        <button class="period-tab" onclick="setPeriod(30,this)">30D</button>
+        <button class="period-tab" onclick="setPeriod(90,this)">90D</button>
+        <button class="period-tab active" onclick="setPeriod('all',this)">All</button>
+      </div>
+
+      <!-- Notification bell -->
+      <div class="notif-wrapper">
+        <div class="icon-btn" id="notif-btn" onclick="toggleAlerts(event)" title="Alerts">
+          <i class="fa-solid fa-bell" style="font-size:14px"></i>
+          <div class="notif-badge" id="notif-badge">0</div>
+        </div>
+        <div class="alert-dropdown" id="alert-dropdown">
+          <div class="ad-header">
+            <span>🔔 Notifications</span>
+            <span id="alert-count-lbl" style="color:var(--muted);font-size:12px;font-weight:400"></span>
+          </div>
+          <div class="ad-list" id="ad-list">
+            <div class="no-alerts">Monitoring live data...</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="export-btn" onclick="exportCSV()"><i class="fa-solid fa-download"></i> Export CSV</button>
+    </div>
+  </div>
+
+  <!-- ════ VIEW: OVERVIEW ════ -->
+  <div class="view active" id="view-overview" style="flex-direction:row;gap:18px;">
+    <div style="flex:1;display:flex;flex-direction:column;gap:18px;min-width:0;overflow-y:auto;padding-right:2px;">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label-text">Total Revenue</span>
+            <div class="kpi-icon" style="background:rgba(59,130,246,.15);color:var(--accent)"><i class="fa-solid fa-dollar-sign"></i></div>
+          </div>
+          <div class="kpi-value" id="kpi-sales">—</div>
+          <div class="kpi-sub pos"><i class="fa-solid fa-arrow-trend-up"></i> <span id="kpi-orders-lbl">Loading...</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label-text">Total Profit</span>
+            <div class="kpi-icon" style="background:rgba(16,185,129,.15);color:var(--success)"><i class="fa-solid fa-chart-pie"></i></div>
+          </div>
+          <div class="kpi-value" id="kpi-profit">—</div>
+          <div class="kpi-sub pos"><i class="fa-solid fa-circle-check"></i> Profitable period</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label-text">Profit Margin</span>
+            <div class="kpi-icon" style="background:rgba(139,92,246,.15);color:var(--purple)"><i class="fa-solid fa-percent"></i></div>
+          </div>
+          <div class="kpi-value" id="kpi-margin">—</div>
+          <div class="kpi-sub pos"><i class="fa-solid fa-fire"></i> Above target</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label-text">Live Orders</span>
+            <div class="kpi-icon" style="background:rgba(245,158,11,.15);color:var(--warning)"><i class="fa-solid fa-bolt"></i></div>
+          </div>
+          <div class="kpi-value" id="kpi-live" style="color:var(--warning)">0</div>
+          <div class="kpi-sub" style="color:var(--warning)"><i class="fa-solid fa-signal"></i> Since page load</div>
+        </div>
+      </div>
+      <!-- Trend + Segment -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-chart-line" style="color:var(--accent)"></i> Revenue & Profit Trend</div>
+          <div class="chart-box" style="height:240px"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-chart-pie" style="color:var(--purple)"></i> Sales by Segment</div>
+          <div class="chart-box" style="height:240px"><canvas id="segmentChart"></canvas></div>
+        </div>
+      </div>
+      <!-- Top Products + Category Table -->
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-trophy" style="color:var(--warning)"></i> Top 5 Products</div>
+          <div class="chart-box" style="height:220px"><canvas id="topProductsChart"></canvas></div>
+        </div>
+        <div class="card" style="overflow:auto">
+          <div class="card-title"><i class="fa-solid fa-table" style="color:var(--success)"></i> Category Performance</div>
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Revenue</th><th>Margin</th></tr></thead>
+            <tbody id="cat-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-col">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-bullseye" style="color:var(--danger)"></i> Daily Targets</div>
+        <div id="targets-list"><p style="color:var(--muted);font-size:13px">Waiting for data...</p></div>
+      </div>
+      <div class="card" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+        <div class="live-header-row" style="margin-bottom:12px">
+          <div class="card-title" style="margin-bottom:0"><i class="fa-solid fa-satellite-dish" style="color:var(--danger)"></i> Live Feed</div>
+          <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+        </div>
+        <div class="feed-wrap" id="feed-list" style="flex:1;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ VIEW: PRODUCTS ════ -->
+  <div class="view" id="view-products">
+    <div class="grid-equal">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-trophy" style="color:var(--warning)"></i> Top 10 Products by Revenue</div>
+        <div class="chart-box" style="height:320px"><canvas id="prodBarChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-pie" style="color:var(--purple)"></i> Revenue by Category</div>
+        <div class="chart-box" style="height:320px"><canvas id="catPieChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="overflow:auto">
+      <div class="card-title"><i class="fa-solid fa-list" style="color:var(--accent)"></i> All Product Performance</div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Product</th><th>Category</th><th>Revenue</th><th>% of Total</th></tr></thead>
+        <tbody id="prod-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════ VIEW: CUSTOMERS ════ -->
+  <div class="view" id="view-customers">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-header"><span class="kpi-label-text">Total Customers</span><div class="kpi-icon" style="background:rgba(59,130,246,.15);color:var(--accent)"><i class="fa-solid fa-users"></i></div></div>
+        <div class="kpi-value" id="c-total">—</div>
+        <div class="kpi-sub"><i class="fa-solid fa-user-check"></i> Unique buyers</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span class="kpi-label-text">Avg. Order Value</span><div class="kpi-icon" style="background:rgba(16,185,129,.15);color:var(--success)"><i class="fa-solid fa-receipt"></i></div></div>
+        <div class="kpi-value" id="c-aov">—</div>
+        <div class="kpi-sub pos"><i class="fa-solid fa-arrow-trend-up"></i> Per transaction</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span class="kpi-label-text">Corporate %</span><div class="kpi-icon" style="background:rgba(139,92,246,.15);color:var(--purple)"><i class="fa-solid fa-building"></i></div></div>
+        <div class="kpi-value" id="c-corp">—</div>
+        <div class="kpi-sub"><i class="fa-solid fa-briefcase"></i> of all revenue</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-line" style="color:var(--accent)"></i> Segment Revenue Over Time</div>
+        <div class="chart-box" style="height:280px"><canvas id="segTrendChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-pie" style="color:var(--purple)"></i> Customer Segment Split</div>
+        <div class="chart-box" style="height:280px"><canvas id="custSegChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ VIEW: SALES REPORT ════ -->
+  <div class="view" id="view-sales">
+    <div class="card" style="overflow:auto">
+      <div class="card-title"><i class="fa-solid fa-chart-bar" style="color:var(--accent)"></i> Monthly Sales Report</div>
+      <table class="data-table">
+        <thead><tr><th>Month</th><th>Revenue</th><th>Profit</th><th>Margin %</th><th>Performance</th></tr></thead>
+        <tbody id="sales-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════ VIEW: REGIONAL ════ -->
+  <div class="view" id="view-regional">
+    <div class="kpi-grid" id="region-kpi-grid"></div>
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-chart-bar" style="color:var(--accent)"></i> Revenue by Country</div>
+      <div class="chart-box" style="height:300px"><canvas id="regionBarChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-bullseye" style="color:var(--danger)"></i> Daily Target Progress</div>
+      <div id="region-targets-detail"></div>
+    </div>
+  </div>
+
+  <!-- ════ VIEW: ALERTS ════ -->
+  <div class="view" id="view-alerts">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <h3 style="font-weight:600">Alert History</h3>
+      <button onclick="clearAlerts()" style="background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;">Clear All</button>
+    </div>
+    <div id="alerts-page-list">
+      <p style="color:var(--muted);font-size:14px">No alerts yet. The system is monitoring live data...</p>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.borderColor = 'rgba(100,116,139,0.12)';
+  Chart.defaults.font.family = 'Inter';
+
+  // ── Auth ──
+  const token = localStorage.getItem('retail_token');
+  const userInfo = JSON.parse(localStorage.getItem('retail_user') || 'null');
+  if (!token || !userInfo) { window.location.href = '/login.html'; }
+
+  document.getElementById('user-name').textContent = userInfo.name;
+  document.getElementById('user-role').textContent = userInfo.role === 'admin' ? 'Administrator' : 'Regional Manager';
+  document.getElementById('user-avatar').textContent = userInfo.name.charAt(0).toUpperCase();
+  if (userInfo.role !== 'admin') document.getElementById('page-sub').textContent = 'My Region • Live';
+
+  // ── State ──
+  let activeCharts = {};
+  let currentPeriod = 'all';  // default to All since dataset is 2022-2024
+  let currentView = 'overview';
+  let liveCount = 0;
+  let alertCount = 0;
+  let allAlerts = [];
+  let latestData = null;
+  let targetData = [];
+
+  // ── Formatting ──
+  const fmt = v => '$' + (v || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const fmtK = v => v >= 1000000 ? '$' + (v / 1000000).toFixed(1) + 'M' : v >= 1000 ? '$' + (v / 1000).toFixed(0) + 'K' : fmt(v);
+
+  // ── Logout ──
+  function logout() { localStorage.clear(); window.location.href = '/login.html'; }
+
+  // ── Sidebar Toggle ──
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+  }
+
+  // ── Navigation ──
+  const PAGE_TITLES = {
+    overview: 'Executive Overview',
+    products: 'Product Analytics',
+    customers: 'Customer Analytics',
+    sales: 'Sales Report',
+    regional: 'Regional View',
+    alerts: 'Alert Center'
+  };
+
+  function navigate(viewId, el) {
+    // Deactivate all nav items & views
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+
+    // Activate clicked item & view
+    if (el) el.classList.add('active');
+    const viewEl = document.getElementById('view-' + viewId);
+    if (!viewEl) { console.error('View not found:', viewId); return; }
+    viewEl.classList.add('active');
+    document.getElementById('page-title').textContent = PAGE_TITLES[viewId] || viewId;
+    currentView = viewId;
+
+    // ⚡ KEY FIX: Wait for browser to paint the view as visible BEFORE
+    // rendering Chart.js — otherwise canvas has 0 width & charts break
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (latestData) renderView(viewId, latestData);
+      }, 30);
+    });
+
+    // Reset alert badge when navigating to alerts page
+    if (viewId === 'alerts') {
+      alertCount = 0;
+      document.getElementById('notif-badge').style.display = 'none';
+      document.getElementById('sidebar-badge').style.display = 'none';
+      renderAlertsPage();
+    }
+  }
+
+  // ── Period Filter ──
+  function setPeriod(p, btn) {
+    document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    currentPeriod = p;
+    loadAndRender();
+  }
+
+  // ── Data Fetch ──
+  async function loadAndRender() {
+    try {
+      const res = await fetch(`/api/data?period=${currentPeriod}`, { headers: { Authorization: token } });
+      if (res.status === 401) { logout(); return; }
+      latestData = await res.json();
+      renderView(currentView, latestData);
+      document.getElementById('loader').style.display = 'none';
+    } catch(e) {
+      console.error('Fetch error', e);
+    }
+  }
+
+  // ── Render Dispatcher ──
+  function renderView(viewId, data) {
+    if (viewId === 'overview')  renderOverview(data);
+    if (viewId === 'products')  renderProducts(data);
+    if (viewId === 'customers') renderCustomers(data);
+    if (viewId === 'sales')     renderSalesReport(data);
+    if (viewId === 'regional')  renderRegional(data);
+  }
+
+  // ── Chart Helper ──
+  function mkChart(id, config) {
+    if (activeCharts[id]) activeCharts[id].destroy();
+    const el = document.getElementById(id);
+    if (!el) return;
+    activeCharts[id] = new Chart(el.getContext('2d'), config);
+  }
+
+  // ════════════════════════════
+  // OVERVIEW
+  // ════════════════════════════
+  function renderOverview(d) {
+    document.getElementById('kpi-sales').textContent = fmt(d.kpis.totalSales);
+    document.getElementById('kpi-profit').textContent = fmt(d.kpis.totalProfit);
+    document.getElementById('kpi-margin').textContent = d.kpis.profitMargin + '%';
+    document.getElementById('kpi-orders-lbl').textContent = d.kpis.totalOrders.toLocaleString() + ' orders';
+
+    // Trend
+    mkChart('trendChart', {
+      type: 'line',
+      data: {
+        labels: d.monthly.map(m => m.label),
+        datasets: [
+          { label: 'Revenue', data: d.monthly.map(m => m.sales), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.07)', fill: true, tension: 0.4, pointRadius: 2 },
+          { label: 'Profit',  data: d.monthly.map(m => m.profit), borderColor: '#10b981', borderDash: [5,4], tension: 0.4, pointRadius: 2 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
+    });
+
+    // Segment donut
+    mkChart('segmentChart', {
+      type: 'doughnut',
+      data: {
+        labels: d.segments.map(s => s.label),
+        datasets: [{ data: d.segments.map(s => s.value), backgroundColor: ['#3b82f6','#8b5cf6','#10b981','#f59e0b'], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Top 5 horizontal bar
+    mkChart('topProductsChart', {
+      type: 'bar',
+      data: {
+        labels: d.top5Products.map(p => p.label.length > 22 ? p.label.slice(0,22)+'…' : p.label),
+        datasets: [{ label: 'Revenue', data: d.top5Products.map(p => p.value), backgroundColor: ['#3b82f6','#6366f1','#8b5cf6','#a855f7','#c084fc'], borderRadius: 5 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { display: false } } } }
+    });
+
+    // Category table
+    const maxS = Math.max(...d.categories.map(c => c.sales));
+    document.getElementById('cat-table').innerHTML = d.categories.map(c => {
+      const pct = (c.sales / maxS) * 100;
+      const col = c.margin > 20 ? 'var(--success)' : c.margin > 10 ? 'var(--warning)' : 'var(--danger)';
+      return `<tr>
+        <td><strong>${c.name}</strong></td>
+        <td><div class="bar-wrap"><div class="mini-bg"><div class="mini-fill" style="width:${pct}%"></div></div><span>${fmtK(c.sales)}</span></div></td>
+        <td style="color:${col};font-weight:600">${c.margin}%</td></tr>`;
+    }).join('');
+  }
+
+  // ════════════════════════════
+  // PRODUCTS
+  // ════════════════════════════
+  function renderProducts(d) {
+    // All products (we use top5 from data, but show in bigger chart top 10)
+    const top10 = d.top5Products; // server returns top5; we re-use
+    mkChart('prodBarChart', {
+      type: 'bar',
+      data: {
+        labels: top10.map(p => p.label.length > 18 ? p.label.slice(0,18)+'…' : p.label),
+        datasets: [{ label: 'Revenue', data: top10.map(p => p.value), backgroundColor: '#3b82f6', borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { display: false } } } }
+    });
+
+    mkChart('catPieChart', {
+      type: 'pie',
+      data: {
+        labels: d.categories.map(c => c.name),
+        datasets: [{ data: d.categories.map(c => c.sales), backgroundColor: ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6'], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+
+    const total = d.kpis.totalSales;
+    document.getElementById('prod-table').innerHTML = d.top5Products.map((p, i) => `
+      <tr>
+        <td style="color:var(--muted)">${i+1}</td>
+        <td><strong>${p.label}</strong></td>
+        <td style="color:var(--muted)">—</td>
+        <td>${fmt(p.value)}</td>
+        <td>
+          <div class="bar-wrap">
+            <div class="mini-bg"><div class="mini-fill" style="width:${(p.value/total*100).toFixed(0)}%"></div></div>
+            <span style="font-size:12px">${(p.value/total*100).toFixed(1)}%</span>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  // ════════════════════════════
+  // CUSTOMERS
+  // ════════════════════════════
+  function renderCustomers(d) {
+    const totalSeg = d.segments.reduce((a, b) => a + b.value, 0);
+    const corpSeg  = d.segments.find(s => s.label === 'Corporate');
+    const corpPct  = corpSeg ? ((corpSeg.value / totalSeg) * 100).toFixed(1) + '%' : '—';
+    const aov      = d.kpis.totalOrders > 0 ? fmt(Math.round(d.kpis.totalSales / d.kpis.totalOrders)) : '—';
+
+    document.getElementById('c-total').textContent = d.kpis.totalOrders.toLocaleString();
+    document.getElementById('c-aov').textContent   = aov;
+    document.getElementById('c-corp').textContent  = corpPct;
+
+    mkChart('custSegChart', {
+      type: 'doughnut',
+      data: {
+        labels: d.segments.map(s => s.label),
+        datasets: [{ data: d.segments.map(s => s.value), backgroundColor: ['#3b82f6','#8b5cf6','#10b981','#f59e0b'], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+    });
+
+    mkChart('segTrendChart', {
+      type: 'line',
+      data: {
+        labels: d.monthly.map(m => m.label),
+        datasets: [
+          { label: 'Revenue', data: d.monthly.map(m => m.sales), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.07)', fill: true, tension: 0.4, pointRadius: 2 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
+    });
+  }
+
+  // ════════════════════════════
+  // SALES REPORT
+  // ════════════════════════════
+  function renderSalesReport(d) {
+    const maxSales = Math.max(...d.monthly.map(m => m.sales));
+    document.getElementById('sales-table').innerHTML = d.monthly.map(m => {
+      const margin = m.sales > 0 ? ((m.profit / m.sales) * 100).toFixed(1) : 0;
+      const barPct = (m.sales / maxSales * 100).toFixed(0);
+      const col = margin > 20 ? 'var(--success)' : margin > 10 ? 'var(--warning)' : 'var(--danger)';
+      return `<tr>
+        <td><strong>${m.label}</strong></td>
+        <td>${fmt(m.sales)}</td>
+        <td style="color:var(--success)">${fmt(m.profit)}</td>
+        <td style="color:${col};font-weight:600">${margin}%</td>
+        <td><div class="bar-wrap"><div class="mini-bg" style="width:140px"><div class="mini-fill" style="width:${barPct}%"></div></div></div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ════════════════════════════
+  // REGIONAL
+  // ════════════════════════════
+  function renderRegional(d) {
+    // KPI cards per region
+    const REGION_TARGETS_LOCAL = { 'USA': 15000, 'Canada': 12000, 'UK': 18000, 'Germany': 14000, 'Australia': 10000 };
+    const grid = document.getElementById('region-kpi-grid');
+    grid.innerHTML = d.regionMap.map(r => {
+      const target = REGION_TARGETS_LOCAL[r.country] || 10000;
+      const pct = Math.min((r.sales / (target * 30) * 100), 100).toFixed(0);
+      return `<div class="kpi-card">
+        <div class="kpi-header"><span class="kpi-label-text">${r.country}</span><div class="kpi-icon" style="background:rgba(59,130,246,.15);color:var(--accent)"><i class="fa-solid fa-globe"></i></div></div>
+        <div class="kpi-value">${fmtK(r.sales)}</div>
+        <div class="kpi-sub"><i class="fa-solid fa-bullseye"></i> ${pct}% of target</div>
+      </div>`;
+    }).join('');
+
+    mkChart('regionBarChart', {
+      type: 'bar',
+      data: {
+        labels: d.regionMap.map(r => r.country),
+        datasets: [{ label: 'Revenue', data: d.regionMap.map(r => r.sales), backgroundColor: ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6'], borderRadius: 8 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
+    });
+
+    // Targets (from WS data)
+    renderTargetsDetail();
+  }
+
+  function renderTargetsDetail() {
+    const container = document.getElementById('region-targets-detail');
+    if (!targetData.length) { container.innerHTML = '<p style="color:var(--muted);font-size:13px">Waiting for live data...</p>'; return; }
+    const filtered = userInfo.regionFilter ? targetData.filter(t => userInfo.regionFilter.includes(t.regionKey)) : targetData;
+    container.innerHTML = filtered.map(t => {
+      const col = t.pct >= 80 ? '#10b981' : t.pct >= 50 ? '#f59e0b' : '#ef4444';
+      return `<div class="target-item">
+        <div class="target-row"><strong>${t.country}</strong><span style="color:${col};font-weight:700">${t.pct}%</span></div>
+        <div class="t-bar-bg"><div class="t-bar-fill" style="width:${t.pct}%;background:${col}"></div></div>
+        <div class="t-sub">${fmt(t.revenue)} earned · ${fmt(t.target)} daily target</div>
+      </div>`;
+    }).join('');
+  }
+
+  // ─── Targets panel on Overview ───
+  function renderTargetsSidebar() {
+    const container = document.getElementById('targets-list');
+    if (!targetData.length) return;
+    const filtered = userInfo.regionFilter ? targetData.filter(t => userInfo.regionFilter.includes(t.regionKey)) : targetData;
+    container.innerHTML = filtered.map(t => {
+      const col = t.pct >= 80 ? '#10b981' : t.pct >= 50 ? '#f59e0b' : '#ef4444';
+      return `<div class="target-item">
+        <div class="target-row"><span>${t.country}</span><span style="color:${col};font-weight:700">${t.pct}%</span></div>
+        <div class="t-bar-bg"><div class="t-bar-fill" style="width:${t.pct}%;background:${col}"></div></div>
+        <div class="t-sub">${fmt(t.revenue)} / ${fmt(t.target)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // ─── Alerts ───
+  function addAlert(a) {
+    alertCount++;
+    allAlerts.unshift({ ...a, time: new Date().toLocaleTimeString() });
+
+    document.getElementById('notif-badge').textContent = alertCount;
+    document.getElementById('notif-badge').style.display = 'flex';
+    document.getElementById('sidebar-badge').textContent = alertCount;
+    document.getElementById('sidebar-badge').style.display = 'inline';
+    document.getElementById('alert-count-lbl').textContent = `(${alertCount})`;
+
+    const list = document.getElementById('ad-list');
+    if (list.querySelector('.no-alerts')) list.innerHTML = '';
+    const el = document.createElement('div');
+    el.className = `ad-item ${a.severity}`;
+    el.innerHTML = `<div class="ad-icon">${a.icon}</div><div><div class="ad-msg">${a.message}</div><div class="ad-time">Just now</div></div>`;
+    list.prepend(el);
+
+    // Also update Alerts page
+    renderAlertsPage();
+  }
+
+  function renderAlertsPage() {
+    const container = document.getElementById('alerts-page-list');
+    if (!allAlerts.length) { container.innerHTML = '<p style="color:var(--muted);font-size:14px">No alerts yet.</p>'; return; }
+    container.innerHTML = allAlerts.map(a => `
+      <div class="alert-page-item ${a.severity}">
+        <div style="font-size:22px">${a.icon}</div>
+        <div>
+          <div style="font-weight:600;font-size:14px">${a.message}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">${a.time}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function clearAlerts() {
+    allAlerts = []; alertCount = 0;
+    document.getElementById('notif-badge').style.display = 'none';
+    document.getElementById('sidebar-badge').style.display = 'none';
+    document.getElementById('ad-list').innerHTML = '<div class="no-alerts">No alerts yet.</div>';
+    renderAlertsPage();
+  }
+
+  function toggleAlerts(e) {
+    e.stopPropagation();
+    const dd = document.getElementById('alert-dropdown');
+    dd.classList.toggle('open');
+    if (dd.classList.contains('open')) {
+      alertCount = 0;
+      document.getElementById('notif-badge').style.display = 'none';
+    }
+  }
+  document.addEventListener('click', () => document.getElementById('alert-dropdown').classList.remove('open'));
+
+  // ─── Export (direct download link with token in query) ───
+  function exportCSV() {
+    const link = document.createElement('a');
+    link.href = `/api/export?token=${encodeURIComponent(token)}`;
+    link.setAttribute('download', 'retail_export.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // ─── WebSocket ───
+  const ws = new WebSocket(`ws://${window.location.host}`);
+  ws.onopen = () => console.log('✅ WebSocket connected');
+
+  ws.onmessage = ({ data }) => {
+    const msg = JSON.parse(data);
+
+    if (msg.type === 'NEW_SALE') {
+      const s = msg.data;
+      if (userInfo.regionFilter && !userInfo.regionFilter.includes(s.regionKey)) return;
+      liveCount++;
+      document.getElementById('kpi-live').textContent = liveCount.toLocaleString();
+      // Live feed
+      const feed = document.getElementById('feed-list');
+      const el = document.createElement('div');
+      el.className = 'feed-item';
+      el.innerHTML = `<div class="feed-time">${new Date(s.timestamp).toLocaleTimeString()} · ${s.country}</div>
+        <div class="feed-prod">${s.product}</div>
+        <div class="feed-cust">${s.customer} · ${s.segment}</div>
+        <div class="feed-amt">+${fmt(s.salesAmount)}</div>`;
+      feed.prepend(el);
+      if (feed.children.length > 15) feed.removeChild(feed.lastChild);
+    }
+
+    if (msg.type === 'ALERT') addAlert(msg.data);
+
+    if (msg.type === 'TARGET_UPDATE') {
+      targetData = msg.data;
+      renderTargetsSidebar();
+      if (currentView === 'regional') renderTargetsDetail();
+    }
+  };
+
+  // ─── Boot ───
+  loadAndRender();
+</script>
+</body>
+</html>

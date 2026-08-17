@@ -1,0 +1,202 @@
+CustomerKey,CustomerID,CustomerFullName,Segment,City
+1,CUST0001,Customer 1,Consumer,Sydney
+2,CUST0002,Customer 2,Home Office,New York
+3,CUST0003,Customer 3,Consumer,Los Angeles
+4,CUST0004,Customer 4,Home Office,New York
+5,CUST0005,Customer 5,Corporate,Toronto
+6,CUST0006,Customer 6,Home Office,Berlin
+7,CUST0007,Customer 7,Home Office,London
+8,CUST0008,Customer 8,Corporate,Berlin
+9,CUST0009,Customer 9,Corporate,New York
+10,CUST0010,Customer 10,Corporate,New York
+11,CUST0011,Customer 11,Home Office,Toronto
+12,CUST0012,Customer 12,Corporate,Los Angeles
+13,CUST0013,Customer 13,Home Office,London
+14,CUST0014,Customer 14,Consumer,London
+15,CUST0015,Customer 15,Consumer,New York
+16,CUST0016,Customer 16,Consumer,Los Angeles
+17,CUST0017,Customer 17,Consumer,Los Angeles
+18,CUST0018,Customer 18,Corporate,Los Angeles
+19,CUST0019,Customer 19,Corporate,Toronto
+20,CUST0020,Customer 20,Corporate,London
+21,CUST0021,Customer 21,Home Office,Toronto
+22,CUST0022,Customer 22,Consumer,Los Angeles
+23,CUST0023,Customer 23,Consumer,New York
+24,CUST0024,Customer 24,Consumer,Sydney
+25,CUST0025,Customer 25,Home Office,Toronto
+26,CUST0026,Customer 26,Home Office,London
+27,CUST0027,Customer 27,Consumer,London
+28,CUST0028,Customer 28,Consumer,Los Angeles
+29,CUST0029,Customer 29,Corporate,Toronto
+30,CUST0030,Customer 30,Corporate,Los Angeles
+31,CUST0031,Customer 31,Consumer,Los Angeles
+32,CUST0032,Customer 32,Corporate,New York
+33,CUST0033,Customer 33,Corporate,Los Angeles
+34,CUST0034,Customer 34,Corporate,Los Angeles
+35,CUST0035,Customer 35,Home Office,New York
+36,CUST0036,Customer 36,Corporate,London
+37,CUST0037,Customer 37,Consumer,London
+38,CUST0038,Customer 38,Home Office,Berlin
+39,CUST0039,Customer 39,Corporate,Sydney
+40,CUST0040,Customer 40,Home Office,Berlin
+41,CUST0041,Customer 41,Corporate,Toronto
+42,CUST0042,Customer 42,Corporate,Los Angeles
+43,CUST0043,Customer 43,Home Office,New York
+44,CUST0044,Customer 44,Consumer,Toronto
+45,CUST0045,Customer 45,Home Office,Sydney
+46,CUST0046,Customer 46,Corporate,Sydney
+47,CUST0047,Customer 47,Consumer,London
+48,CUST0048,Customer 48,Home Office,Toronto
+49,CUST0049,Customer 49,Corporate,New York
+50,CUST0050,Customer 50,Home Office,Toronto
+51,CUST0051,Customer 51,Consumer,Sydney
+52,CUST0052,Customer 52,Consumer,New York
+53,CUST0053,Customer 53,Home Office,Berlin
+54,CUST0054,Customer 54,Consumer,Berlin
+55,CUST0055,Customer 55,Home Office,Los Angeles
+56,CUST0056,Customer 56,Consumer,Sydney
+57,CUST0057,Customer 57,Consumer,Berlin
+58,CUST0058,Customer 58,Consumer,Berlin
+59,CUST0059,Customer 59,Consumer,New York
+60,CUST0060,Customer 60,Corporate,New York
+61,CUST0061,Customer 61,Corporate,Berlin
+62,CUST0062,Customer 62,Corporate,London
+63,CUST0063,Customer 63,Corporate,London
+64,CUST0064,Customer 64,Home Office,Berlin
+65,CUST0065,Customer 65,Home Office,London
+66,CUST0066,Customer 66,Home Office,London
+67,CUST0067,Customer 67,Consumer,Sydney
+68,CUST0068,Customer 68,Corporate,Berlin
+69,CUST0069,Customer 69,Home Office,London
+70,CUST0070,Customer 70,Consumer,London
+71,CUST0071,Customer 71,Consumer,New York
+72,CUST0072,Customer 72,Corporate,Berlin
+73,CUST0073,Customer 73,Corporate,Berlin
+74,CUST0074,Customer 74,Consumer,London
+75,CUST0075,Customer 75,Home Office,London
+76,CUST0076,Customer 76,Corporate,Berlin
+77,CUST0077,Customer 77,Corporate,Toronto
+78,CUST0078,Customer 78,Home Office,London
+79,CUST0079,Customer 79,Consumer,New York
+80,CUST0080,Customer 80,Home Office,Berlin
+81,CUST0081,Customer 81,Corporate,New York
+82,CUST0082,Customer 82,Home Office,Los Angeles
+83,CUST0083,Customer 83,Home Office,Berlin
+84,CUST0084,Customer 84,Consumer,Berlin
+85,CUST0085,Customer 85,Consumer,London
+86,CUST0086,Customer 86,Corporate,Los Angeles
+87,CUST0087,Customer 87,Consumer,Toronto
+88,CUST0088,Customer 88,Corporate,London
+89,CUST0089,Customer 89,Consumer,Berlin
+90,CUST0090,Customer 90,Corporate,Los Angeles
+91,CUST0091,Customer 91,Corporate,New York
+92,CUST0092,Customer 92,Consumer,London
+93,CUST0093,Customer 93,Home Office,Sydney
+94,CUST0094,Customer 94,Corporate,Los Angeles
+95,CUST0095,Customer 95,Consumer,Berlin
+96,CUST0096,Customer 96,Home Office,New York
+97,CUST0097,Customer 97,Consumer,Los Angeles
+98,CUST0098,Customer 98,Home Office,Toronto
+99,CUST0099,Customer 99,Consumer,Berlin
+100,CUST0100,Customer 100,Home Office,London
+101,CUST0101,Customer 101,Corporate,Sydney
+102,CUST0102,Customer 102,Consumer,Toronto
+103,CUST0103,Customer 103,Consumer,Toronto
+104,CUST0104,Customer 104,Corporate,Sydney
+105,CUST0105,Customer 105,Corporate,London
+106,CUST0106,Customer 106,Corporate,Berlin
+107,CUST0107,Customer 107,Corporate,Toronto
+108,CUST0108,Customer 108,Home Office,Sydney
+109,CUST0109,Customer 109,Corporate,New York
+110,CUST0110,Customer 110,Home Office,Berlin
+111,CUST0111,Customer 111,Consumer,London
+112,CUST0112,Customer 112,Corporate,Los Angeles
+113,CUST0113,Customer 113,Home Office,Berlin
+114,CUST0114,Customer 114,Consumer,London
+115,CUST0115,Customer 115,Home Office,Sydney
+116,CUST0116,Customer 116,Consumer,London
+117,CUST0117,Customer 117,Corporate,New York
+118,CUST0118,Customer 118,Consumer,Los Angeles
+119,CUST0119,Customer 119,Home Office,New York
+120,CUST0120,Customer 120,Consumer,Berlin
+121,CUST0121,Customer 121,Home Office,London
+122,CUST0122,Customer 122,Corporate,London
+123,CUST0123,Customer 123,Corporate,Los Angeles
+124,CUST0124,Customer 124,Corporate,London
+125,CUST0125,Customer 125,Consumer,Los Angeles
+126,CUST0126,Customer 126,Consumer,Los Angeles
+127,CUST0127,Customer 127,Corporate,New York
+128,CUST0128,Customer 128,Corporate,London
+129,CUST0129,Customer 129,Consumer,Toronto
+130,CUST0130,Customer 130,Corporate,Toronto
+131,CUST0131,Customer 131,Home Office,Berlin
+132,CUST0132,Customer 132,Corporate,London
+133,CUST0133,Customer 133,Corporate,Sydney
+134,CUST0134,Customer 134,Home Office,Sydney
+135,CUST0135,Customer 135,Home Office,Berlin
+136,CUST0136,Customer 136,Corporate,London
+137,CUST0137,Customer 137,Corporate,Berlin
+138,CUST0138,Customer 138,Corporate,Sydney
+139,CUST0139,Customer 139,Corporate,Berlin
+140,CUST0140,Customer 140,Home Office,Los Angeles
+141,CUST0141,Customer 141,Home Office,London
+142,CUST0142,Customer 142,Home Office,London
+143,CUST0143,Customer 143,Corporate,Sydney
+144,CUST0144,Customer 144,Corporate,New York
+145,CUST0145,Customer 145,Corporate,Los Angeles
+146,CUST0146,Customer 146,Consumer,Sydney
+147,CUST0147,Customer 147,Consumer,Sydney
+148,CUST0148,Customer 148,Home Office,New York
+149,CUST0149,Customer 149,Corporate,Toronto
+150,CUST0150,Customer 150,Corporate,Los Angeles
+151,CUST0151,Customer 151,Home Office,London
+152,CUST0152,Customer 152,Consumer,New York
+153,CUST0153,Customer 153,Home Office,New York
+154,CUST0154,Customer 154,Consumer,Berlin
+155,CUST0155,Customer 155,Consumer,Los Angeles
+156,CUST0156,Customer 156,Home Office,Sydney
+157,CUST0157,Customer 157,Corporate,Sydney
+158,CUST0158,Customer 158,Home Office,London
+159,CUST0159,Customer 159,Corporate,Los Angeles
+160,CUST0160,Customer 160,Consumer,Sydney
+161,CUST0161,Customer 161,Home Office,Berlin
+162,CUST0162,Customer 162,Consumer,Toronto
+163,CUST0163,Customer 163,Corporate,Berlin
+164,CUST0164,Customer 164,Corporate,Toronto
+165,CUST0165,Customer 165,Home Office,Los Angeles
+166,CUST0166,Customer 166,Corporate,Los Angeles
+167,CUST0167,Customer 167,Corporate,Los Angeles
+168,CUST0168,Customer 168,Consumer,London
+169,CUST0169,Customer 169,Home Office,Berlin
+170,CUST0170,Customer 170,Home Office,Sydney
+171,CUST0171,Customer 171,Consumer,New York
+172,CUST0172,Customer 172,Corporate,New York
+173,CUST0173,Customer 173,Corporate,Sydney
+174,CUST0174,Customer 174,Home Office,Los Angeles
+175,CUST0175,Customer 175,Corporate,Berlin
+176,CUST0176,Customer 176,Home Office,Berlin
+177,CUST0177,Customer 177,Corporate,Los Angeles
+178,CUST0178,Customer 178,Home Office,Toronto
+179,CUST0179,Customer 179,Corporate,Los Angeles
+180,CUST0180,Customer 180,Corporate,New York
+181,CUST0181,Customer 181,Home Office,Sydney
+182,CUST0182,Customer 182,Corporate,Los Angeles
+183,CUST0183,Customer 183,Home Office,Berlin
+184,CUST0184,Customer 184,Corporate,Sydney
+185,CUST0185,Customer 185,Home Office,Berlin
+186,CUST0186,Customer 186,Consumer,Sydney
+187,CUST0187,Customer 187,Home Office,Los Angeles
+188,CUST0188,Customer 188,Home Office,New York
+189,CUST0189,Customer 189,Consumer,New York
+190,CUST0190,Customer 190,Home Office,Toronto
+191,CUST0191,Customer 191,Consumer,London
+192,CUST0192,Customer 192,Home Office,Toronto
+193,CUST0193,Customer 193,Consumer,London
+194,CUST0194,Customer 194,Corporate,Sydney
+195,CUST0195,Customer 195,Corporate,New York
+196,CUST0196,Customer 196,Consumer,Toronto
+197,CUST0197,Customer 197,Home Office,Berlin
+198,CUST0198,Customer 198,Consumer,Toronto
+199,CUST0199,Customer 199,Corporate,Sydney
+200,CUST0200,Customer 200,Corporate,New York
+201,CUST0201,Customer 201,Consumer,Berlin

@@ -1,0 +1,34 @@
+ProductKey,ProductID,ProductName,Category,SubCategory,Brand,StandardCost,ListPrice
+1,PRD0001,BrandA Laptop,Electronics,Laptop,BrandA,800,1200
+2,PRD0002,BrandB Laptop,Electronics,Laptop,BrandB,800,1200
+3,PRD0003,BrandC Laptop,Electronics,Laptop,BrandC,800,1200
+4,PRD0004,BrandA Smartphone,Electronics,Smartphone,BrandA,400,800
+5,PRD0005,BrandB Smartphone,Electronics,Smartphone,BrandB,400,800
+6,PRD0006,BrandC Smartphone,Electronics,Smartphone,BrandC,400,800
+7,PRD0007,BrandA Tablet,Electronics,Tablet,BrandA,200,450
+8,PRD0008,BrandB Tablet,Electronics,Tablet,BrandB,200,450
+9,PRD0009,BrandC Tablet,Electronics,Tablet,BrandC,200,450
+10,PRD0010,BrandA Monitor,Electronics,Monitor,BrandA,150,300
+11,PRD0011,BrandB Monitor,Electronics,Monitor,BrandB,150,300
+12,PRD0012,BrandC Monitor,Electronics,Monitor,BrandC,150,300
+13,PRD0013,BrandA T-Shirt,Clothing,T-Shirt,BrandA,10,25
+14,PRD0014,BrandB T-Shirt,Clothing,T-Shirt,BrandB,10,25
+15,PRD0015,BrandC T-Shirt,Clothing,T-Shirt,BrandC,10,25
+16,PRD0016,BrandA Jeans,Clothing,Jeans,BrandA,25,60
+17,PRD0017,BrandB Jeans,Clothing,Jeans,BrandB,25,60
+18,PRD0018,BrandC Jeans,Clothing,Jeans,BrandC,25,60
+19,PRD0019,BrandA Jacket,Clothing,Jacket,BrandA,50,120
+20,PRD0020,BrandB Jacket,Clothing,Jacket,BrandB,50,120
+21,PRD0021,BrandC Jacket,Clothing,Jacket,BrandC,50,120
+22,PRD0022,BrandA Sneakers,Clothing,Sneakers,BrandA,40,90
+23,PRD0023,BrandB Sneakers,Clothing,Sneakers,BrandB,40,90
+24,PRD0024,BrandC Sneakers,Clothing,Sneakers,BrandC,40,90
+25,PRD0025,BrandA Coffee Maker,Home & Garden,Coffee Maker,BrandA,30,80
+26,PRD0026,BrandB Coffee Maker,Home & Garden,Coffee Maker,BrandB,30,80
+27,PRD0027,BrandC Coffee Maker,Home & Garden,Coffee Maker,BrandC,30,80
+28,PRD0028,BrandA Blender,Home & Garden,Blender,BrandA,25,60
+29,PRD0029,BrandB Blender,Home & Garden,Blender,BrandB,25,60
+30,PRD0030,BrandC Blender,Home & Garden,Blender,BrandC,25,60
+31,PRD0031,BrandA Vacuum Cleaner,Home & Garden,Vacuum Cleaner,BrandA,80,200
+32,PRD0032,BrandB Vacuum Cleaner,Home & Garden,Vacuum Cleaner,BrandB,80,200
+33,PRD0033,BrandC Vacuum Cleaner,Home & Garden,Vacuum Cleaner,BrandC,80,200
